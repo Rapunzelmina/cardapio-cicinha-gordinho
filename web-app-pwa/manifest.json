@@ -1,0 +1,26 @@
+{
+  "name": "Cardápio da Cicinha & do Gordinho",
+  "short_name": "Cardápio C&G",
+  "description": "Receitas fartas e saudáveis para diabetes, hipertensão e colesterol, com calculadora de IMC e lista de compras.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBFBF7",
+  "theme_color": "#1E4620",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

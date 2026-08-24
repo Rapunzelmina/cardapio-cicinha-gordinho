@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
+<title>Receitas para Viver Bem 50+</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
+<style>
+  :root{
+    --verde-escuro:#1E4620;
+    --verde-medio:#2E7D32;
+    --verde-claro:#E8F5E9;
+    --azul-escuro:#0D47A1;
+    --alerta:#B71C1C;
+    --fundo:#FBFBF7;
+    --texto:#1A1A1A;
+  }
+  html{ font-size:19px; }
+  body{
+    background:var(--fundo);
+    color:var(--texto);
+    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+    line-height:1.55;
+  }
+  h1,h2,h3,h4{ color:var(--verde-escuro); font-weight:800; }
+  .btn-grande{
+    font-size:1.15rem;
+    padding:16px 26px;
+    border-radius:14px;
+    font-weight:700;
+    transition:transform .12s ease, box-shadow .12s ease;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-grande:active{ transform:scale(.97); }
+  .btn-primario{ background:var(--verde-escuro); color:#fff; }
+  .btn-primario:hover{ background:var(--verde-medio); }
+  .btn-secundario{ background:#fff; color:var(--verde-escuro); border:3px solid var(--verde-escuro); }
+  .btn-secundario:hover{ background:var(--verde-claro); }
+  .tab-btn{ font-size:1.2rem; font-weight:700; padding:14px 20px; border-radius:14px 14px 0 0; cursor:pointer; border:none; background:#ddd; color:#333; }
+  .tab-btn.ativo{ background:var(--verde-escuro); color:#fff; }
+  .card-receita{
+    background:#fff; border:2px solid #d8e5d9; border-radius:18px; padding:22px;
+    box-shadow:0 3px 10px rgba(0,0,0,.06); margin-bottom:22px;
+  }
+  .chip{
+    display:inline-block; font-size:.95rem; font-weight:700; padding:6px 14px;
+    border-radius:999px; margin:3px 6px 3px 0; color:#fff;
+  }
+  .chip-ig{ background:#2E7D32; }
+  .chip-sodio{ background:#0D47A1; }
+  .chip-gordura{ background:#EF6C00; }
+  .chip-caloria{ background:#6A1B9A; }
+  .chip-refeicao{ background:#455A64; }
+  .badge-nutri{
+    background:var(--verde-claro); border-radius:12px; padding:12px 14px; text-align:center;
+    font-weight:700; color:var(--verde-escuro); font-size:1rem;
+  }
+  .checkbox-grande{ width:26px; height:26px; accent-color:var(--verde-escuro); cursor:pointer; }
+  input[type=number], input[type=text]{
+    font-size:1.2rem; padding:12px 14px; border-radius:12px; border:2px solid #b7c9b8; width:100%;
+  }
+  input[type=number]:focus, input[type=text]:focus{ outline:3px solid var(--verde-medio); border-color:var(--verde-medio); }
+  .caixa-dica{
+    background:#FFF8E1; border:3px dashed #F9A825; border-radius:18px; padding:24px;
+  }
+  .resultado-imc{ border-radius:18px; padding:22px; font-size:1.3rem; font-weight:800; text-align:center; }
+  details summary{ cursor:pointer; font-weight:700; color:var(--verde-escuro); font-size:1.15rem; list-style:none; }
+  details summary::-webkit-details-marker{ display:none; }
+  details summary::before{ content:"▶ "; }
+  details[open] summary::before{ content:"▼ "; }
+  ::selection{ background:#c8e6c9; }
+  .foco-visivel:focus{ outline:3px solid var(--azul-escuro); outline-offset:2px; }
+</style>
+</head>
+<body class="pb-20">
+
+<header class="bg-white border-b-4 border-green-800 shadow-sm sticky top-0 z-30">
+  <div class="max-w-5xl mx-auto px-5 py-5">
+    <h1 class="text-3xl md:text-4xl">🥗 Receitas para Viver Bem 50+</h1>
+    <p class="text-lg mt-1 text-gray-700">Sabor, saciedade e cuidado para quem convive com <strong>diabetes tipo 2, hipertensão, colesterol alto</strong> e quer controlar o peso.</p>
+  </div>
+</header>
+
+<nav class="max-w-5xl mx-auto px-5 mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Seções do aplicativo">
+  <button class="tab-btn ativo" data-tab="receitas" onclick="mudarAba('receitas')">🍽️ Receitas</button>
+  <button class="tab-btn" data-tab="imc" onclick="mudarAba('imc')">⚖️ Calculadora de IMC</button>
+  <button class="tab-btn" data-tab="dicas" onclick="mudarAba('dicas')">💡 Dica do Dia</button>
+</nav>
+
+<main class="max-w-5xl mx-auto px-5 mt-6">
+
+  <!-- ===================== ABA RECEITAS ===================== -->
+  <section id="tab-receitas" class="tab-conteudo">
+
+    <div class="bg-white border-2 border-green-100 rounded-2xl p-5 mb-6 shadow-sm">
+      <h2 class="text-2xl mb-3">Filtrar por restrição médica</h2>
+      <p class="text-base text-gray-600 mb-4">Marque uma ou mais opções. Mostramos apenas as receitas que atendem <strong>todas</strong> as marcadas.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <label class="flex items-center gap-3 bg-green-50 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" class="checkbox-grande filtro-tag" value="baixoIG" onchange="filtrarReceitas()">
+          <span class="text-lg font-semibold">🩸 Baixo índice glicêmico</span>
+        </label>
+        <label class="flex items-center gap-3 bg-blue-50 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" class="checkbox-grande filtro-tag" value="baixoSodio" onchange="filtrarReceitas()">
+          <span class="text-lg font-semibold">🧂 Baixo sódio</span>
+        </label>
+        <label class="flex items-center gap-3 bg-orange-50 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" class="checkbox-grande filtro-tag" value="gorduraSaudavel" onchange="filtrarReceitas()">
+          <span class="text-lg font-semibold">🥑 Gorduras saudáveis</span>
+        </label>
+        <label class="flex items-center gap-3 bg-purple-50 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" class="checkbox-grande filtro-tag" value="controleCalorico" onchange="filtrarReceitas()">
+          <span class="text-lg font-semibold">⚖️ Controle calórico</span>
+        </label>
+      </div>
+
+      <h3 class="text-xl mb-2">Filtrar por refeição</h3>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn-grande btn-secundario filtro-refeicao ativo-refeicao" data-refeicao="todas" onclick="filtrarPorRefeicao('todas', this)">Todas</button>
+        <button class="btn-grande btn-secundario filtro-refeicao" data-refeicao="Café da manhã" onclick="filtrarPorRefeicao('Café da manhã', this)">Café da manhã</button>
+        <button class="btn-grande btn-secundario filtro-refeicao" data-refeicao="Almoço" onclick="filtrarPorRefeicao('Almoço', this)">Almoço</button>
+        <button class="btn-grande btn-secundario filtro-refeicao" data-refeicao="Jantar" onclick="filtrarPorRefeicao('Jantar', this)">Jantar</button>
+        <button class="btn-grande btn-secundario filtro-refeicao" data-refeicao="Lanche" onclick="filtrarPorRefeicao('Lanche', this)">Lanche</button>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-3 items-center">
+        <button class="btn-grande btn-secundario" onclick="limparFiltros()">🔄 Limpar filtros</button>
+        <span id="contadorReceitas" class="text-lg font-bold text-green-800"></span>
+      </div>
+    </div>
+
+    <div id="listaReceitas"></div>
+    <p id="semResultado" class="hidden text-xl text-center text-gray-600 bg-white border-2 border-dashed border-gray-300 rounded-2xl p-10">
+      Nenhuma receita encontrada com esses filtros. Tente marcar menos opções. 🙂
+    </p>
+  </section>
+
+  <!-- ===================== ABA IMC ===================== -->
+  <section id="tab-imc" class="tab-conteudo hidden">
+    <div class="bg-white border-2 border-green-100 rounded-2xl p-6 shadow-sm">
+      <h2 class="text-2xl mb-2">⚖️ Calculadora de IMC</h2>
+      <p class="text-lg text-gray-700 mb-5">O Índice de Massa Corporal (IMC) é um indicativo geral de peso. Ele não substitui uma avaliação médica ou nutricional, especialmente após os 50 anos, quando massa muscular e distribuição de gordura mudam.</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+        <div>
+          <label class="block text-lg font-semibold mb-1" for="pesoIMC">Peso (kg)</label>
+          <input type="number" id="pesoIMC" class="foco-visivel" min="20" max="300" step="0.1" placeholder="Ex: 78">
+        </div>
+        <div>
+          <label class="block text-lg font-semibold mb-1" for="alturaIMC">Altura (cm)</label>
+          <input type="number" id="alturaIMC" class="foco-visivel" min="100" max="230" step="0.1" placeholder="Ex: 165">
+        </div>
+      </div>
+
+      <button class="btn-grande btn-primario w-full sm:w-auto" onclick="calcularIMC()">Calcular meu IMC</button>
+
+      <div id="resultadoIMC" class="mt-6 hidden"></div>
+
+      <div class="mt-8 bg-green-50 rounded-xl p-5">
+        <h3 class="text-xl mb-2">📌 Faixas de referência (adultos)</h3>
+        <ul class="text-base space-y-1 list-disc pl-6">
+          <li>Abaixo de 18,5 — Abaixo do peso</li>
+          <li>18,5 a 24,9 — Peso adequado</li>
+          <li>25,0 a 29,9 — Sobrepeso</li>
+          <li>30,0 a 34,9 — Obesidade grau I</li>
+          <li>35,0 a 39,9 — Obesidade grau II</li>
+          <li>40,0 ou mais — Obesidade grau III</li>
+        </ul>
+        <p class="text-sm text-gray-600 mt-3">Em pessoas com mais de 60 anos, alguns estudos aceitam uma faixa levemente mais alta como protetiva. Converse sempre com seu médico ou nutricionista antes de definir metas de peso.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ABA DICAS ===================== -->
+  <section id="tab-dicas" class="tab-conteudo hidden">
+    <div class="caixa-dica mb-6">
+      <h2 class="text-2xl mb-3">💡 Dica de substituição do dia</h2>
+      <p id="dicaDoDia" class="text-xl font-semibold text-gray-800"></p>
+      <button class="btn-grande btn-secundario mt-4" onclick="proximaDica()">Ver outra dica ➜</button>
+    </div>
+
+    <div class="bg-white border-2 border-green-100 rounded-2xl p-6 shadow-sm">
+      <h3 class="text-xl mb-4">📋 Todas as trocas inteligentes</h3>
+      <div id="listaDicas" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modal de receita completa -->
+<div id="modalReceita" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-7 relative">
+    <button onclick="fecharModal()" class="absolute top-4 right-4 btn-grande btn-secundario" style="padding:8px 16px;" aria-label="Fechar">✕</button>
+    <div id="conteudoModal"></div>
+  </div>
+</div>
+
+<footer class="max-w-5xl mx-auto px-5 mt-10 text-center text-sm text-gray-500">
+  <p>Este aplicativo tem finalidade educativa e não substitui orientação de médicos ou nutricionistas. Sempre siga o acompanhamento profissional para diabetes, hipertensão e colesterol.</p>
+</footer>
+
+<script>
+// =====================================================
+// BASE DE DADOS DE RECEITAS
+// =====================================================
+const receitas = [
+  {
+    nome: "Omelete de claras com espinafre e tomate",
+    refeicao: "Café da manhã",
+    tags: ["baixoIG","baixoSodio","gorduraSaudavel","controleCalorico"],
+    tempo: 10,
+    calorias: 180,
+    carboLiquido: 4,
+    sodio: 120,
+    ingredientes: [
+      "4 claras de ovo + 1 ovo inteiro",
+      "1 xícara de folhas de espinafre picadas",
+      "1/2 tomate picado sem sementes",
+      "1 colher de chá de azeite de oliva",
+      "Ervas frescas (cebolinha, orégano) a gosto"
+    ],
+    preparo: "Refogue o espinafre e o tomate no azeite por 2 minutos. Bata as claras com o ovo e as ervas, despeje na frigideira e cozinhe em fogo baixo até firmar.",
+    dicaMastigacao: "Cozinhe até o ovo ficar bem macio (não deixe dourar demais); a textura fica úmida e fácil de mastigar e engolir.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Aveia cremosa com chia e frutas vermelhas",
+    refeicao: "Café da manhã",
+    tags: ["baixoIG","controleCalorico"],
+    tempo: 5,
+    calorias: 220,
+    carboLiquido: 22,
+    sodio: 5,
+    ingredientes: [
+      "3 colheres de sopa de aveia em flocos finos",
+      "1 colher de sopa de chia",
+      "200ml de leite desnatado ou bebida vegetal sem açúcar",
+      "1/2 xícara de morangos ou amoras picadas"
+    ],
+    preparo: "Misture a aveia, a chia e o leite num pote e deixe descansar na geladeira por pelo menos 20 minutos (ou de um dia para o outro). Cubra com as frutas antes de servir.",
+    dicaMastigacao: "Deixar de molho amolece bem os flocos de aveia, evitando qualquer textura seca ou áspera que dificulte a deglutição.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Salmão grelhado com brócolis no vapor",
+    refeicao: "Jantar",
+    tags: ["gorduraSaudavel","baixoSodio","baixoIG"],
+    tempo: 25,
+    calorias: 320,
+    carboLiquido: 8,
+    sodio: 95,
+    ingredientes: [
+      "1 filé de salmão (140g)",
+      "1 xícara de floretes de brócolis",
+      "Suco de 1/2 limão",
+      "1 colher de chá de azeite de oliva",
+      "Alho e ervas a gosto (sem sal)"
+    ],
+    preparo: "Tempere o salmão com limão, alho e ervas. Grelhe em frigideira antiaderente por 4 minutos de cada lado. Cozinhe o brócolis no vapor até ficar bem macio.",
+    dicaMastigacao: "Cozinhe o brócolis além do ponto 'al dente', até ceder facilmente ao garfo — fica muito mais fácil de mastigar sem perder nutrientes.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Frango desfiado com abobrinha refogada",
+    refeicao: "Almoço",
+    tags: ["baixoSodio","controleCalorico","baixoIG"],
+    tempo: 30,
+    calorias: 280,
+    carboLiquido: 10,
+    sodio: 140,
+    ingredientes: [
+      "150g de peito de frango cozido e desfiado",
+      "1 abobrinha média em cubos pequenos",
+      "1/2 cebola picada",
+      "1 colher de chá de azeite",
+      "Cúrcuma e orégano a gosto"
+    ],
+    preparo: "Refogue a cebola no azeite, junte a abobrinha e cozinhe até ficar bem macia. Acrescente o frango desfiado e as especiarias, misture bem por 3 minutos.",
+    dicaMastigacao: "Desfiar bem o frango em fios finos e cozinhar a abobrinha até desmanchar levemente facilita muito a mastigação.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Sopa cremosa de lentilha com legumes",
+    refeicao: "Jantar",
+    tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 40,
+    calorias: 210,
+    carboLiquido: 25,
+    sodio: 180,
+    ingredientes: [
+      "1/2 xícara de lentilha",
+      "1 cenoura picada",
+      "1 talo de aipo picado",
+      "1/2 cebola picada",
+      "700ml de água ou caldo caseiro sem sal",
+      "Louro e cominho a gosto"
+    ],
+    preparo: "Refogue a cebola, adicione a lentilha, a cenoura, o aipo e o caldo. Cozinhe em fogo baixo por 30 minutos até a lentilha desmanchar. Bata parcialmente para deixar cremosa.",
+    dicaMastigacao: "Cozinhar até a lentilha se desfazer por completo cria uma sopa cremosa, ideal para quem tem dificuldade para mastigar ou engolir alimentos sólidos.",
+    porcao: "1 tigela grande"
+  },
+  {
+    nome: "Salada morna de grão-de-bico com azeite e limão",
+    refeicao: "Almoço",
+    tags: ["gorduraSaudavel","baixoIG"],
+    tempo: 15,
+    calorias: 260,
+    carboLiquido: 24,
+    sodio: 90,
+    ingredientes: [
+      "1 xícara de grão-de-bico cozido",
+      "1/2 pepino picado sem casca",
+      "1 tomate picado sem sementes",
+      "1 colher de sopa de azeite extravirgem",
+      "Suco de limão e salsinha a gosto"
+    ],
+    preparo: "Amasse levemente parte do grão-de-bico com um garfo, misture com os demais ingredientes e tempere com azeite, limão e salsinha.",
+    dicaMastigacao: "Amassar parcialmente o grão-de-bico e retirar sementes e casca do tomate/pepino deixa a salada mais macia e fácil de digerir.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Tilápia assada com ervas e limão",
+    refeicao: "Jantar",
+    tags: ["baixoSodio","gorduraSaudavel","controleCalorico"],
+    tempo: 30,
+    calorias: 240,
+    carboLiquido: 3,
+    sodio: 85,
+    ingredientes: [
+      "1 filé de tilápia (150g)",
+      "Suco de 1 limão",
+      "1 colher de chá de azeite",
+      "Alecrim, salsinha e alho a gosto"
+    ],
+    preparo: "Tempere o peixe com limão, azeite e ervas. Asse a 200°C por 20 minutos até ficar macio e soltando em lascas.",
+    dicaMastigacao: "O peixe branco assado já é naturalmente macio e se desfaz em lascas — uma das proteínas mais fáceis de mastigar e engolir.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Purê cremoso de couve-flor com azeite",
+    refeicao: "Almoço",
+    tags: ["baixoIG","controleCalorico","gorduraSaudavel"],
+    tempo: 20,
+    calorias: 120,
+    carboLiquido: 8,
+    sodio: 100,
+    ingredientes: [
+      "1/2 couve-flor em floretes",
+      "1 colher de sopa de azeite de oliva",
+      "1 dente de alho",
+      "Noz-moscada a gosto"
+    ],
+    preparo: "Cozinhe a couve-flor no vapor até ficar bem macia. Bata no processador com azeite, alho levemente refogado e noz-moscada até formar um purê liso.",
+    dicaMastigacao: "É uma ótima alternativa cremosa ao purê de batata tradicional, com textura lisa que dispensa mastigação intensa.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Iogurte natural com linhaça e morango",
+    refeicao: "Lanche",
+    tags: ["baixoIG","controleCalorico"],
+    tempo: 5,
+    calorias: 150,
+    carboLiquido: 12,
+    sodio: 55,
+    ingredientes: [
+      "1 pote de iogurte natural integral ou desnatado sem açúcar",
+      "1 colher de sopa de linhaça dourada moída",
+      "4 morangos maduros picados pequenos"
+    ],
+    preparo: "Misture a linhaça no iogurte e finalize com os morangos picados por cima.",
+    dicaMastigacao: "Escolha frutas bem maduras e pique em pedaços pequenos; a linhaça moída (não inteira) evita grãos duros na boca.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Panqueca macia de banana e aveia",
+    refeicao: "Café da manhã",
+    tags: ["baixoIG","controleCalorico"],
+    tempo: 15,
+    calorias: 200,
+    carboLiquido: 26,
+    sodio: 40,
+    ingredientes: [
+      "1 banana madura amassada",
+      "2 ovos",
+      "3 colheres de sopa de aveia em flocos finos",
+      "Canela a gosto"
+    ],
+    preparo: "Misture todos os ingredientes até formar uma massa homogênea. Cozinhe pequenas porções em frigideira antiaderente, virando quando dourar de leve.",
+    dicaMastigacao: "A banana bem madura garante uma panqueca úmida e macia, muito mais fácil de mastigar que panquecas tradicionais.",
+    porcao: "2 panquecas pequenas"
+  },
+  {
+    nome: "Espaguete de abobrinha ao molho de tomate",
+    refeicao: "Jantar",
+    tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 20,
+    calorias: 160,
+    carboLiquido: 12,
+    sodio: 130,
+    ingredientes: [
+      "1 abobrinha grande cortada em tiras finas (espaguete)",
+      "2 tomates maduros",
+      "1 dente de alho",
+      "1 colher de chá de azeite",
+      "Manjericão fresco a gosto"
+    ],
+    preparo: "Bata os tomates com o alho para o molho e refogue no azeite por 10 minutos. Refogue as tiras de abobrinha por 3-4 minutos até ficarem macias e misture ao molho.",
+    dicaMastigacao: "Refogar bem a abobrinha até ficar macia (evitando deixá-la crocante) torna o prato muito mais confortável de mastigar.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Mix de castanhas e frutas secas (porção controlada)",
+    refeicao: "Lanche",
+    tags: ["gorduraSaudavel"],
+    tempo: 2,
+    calorias: 180,
+    carboLiquido: 9,
+    sodio: 5,
+    ingredientes: [
+      "5 castanhas-do-pará ou castanha-de-caju picadas",
+      "1 colher de sopa de uvas-passas ou damasco picado sem açúcar"
+    ],
+    preparo: "Pique as castanhas em pedaços pequenos e misture com as frutas secas picadas. Consuma a porção medida, sem repetir.",
+    dicaMastigacao: "Picar bem as castanhas evita pedaços grandes e duros, tornando o lanche mais seguro para quem tem dentição sensível.",
+    porcao: "1 porção pequena (aprox. 20g)"
+  }
+];
+
+// =====================================================
+// DICAS DE SUBSTITUIÇÃO INTELIGENTE
+// =====================================================
+const dicas = [
+  "Troque o sal por ervas frescas (alecrim, manjericão, orégano, cominho) — o sabor fica realçado sem sobrecarregar a pressão arterial.",
+  "Troque o açúcar refinado por canela em pó ou frutas bem maduras para adoçar receitas naturalmente.",
+  "Troque o arroz branco por arroz integral ou 'arroz' de couve-flor picada para reduzir o índice glicêmico da refeição.",
+  "Troque o óleo de soja ou banha por azeite de oliva extravirgem, rico em gorduras que ajudam a controlar o colesterol.",
+  "Troque o refrigerante por água aromatizada com rodelas de limão, hortelã ou gengibre.",
+  "Troque o pão branco por pão 100% integral ou de fermentação natural, que libera açúcar no sangue mais lentamente.",
+  "Troque o creme de leite por iogurte natural desnatado batido — fica cremoso com muito menos gordura saturada.",
+  "Troque a batata frita por batata-doce assada em fatias, uma opção mais rica em fibras.",
+  "Troque o queijo amarelo por queijo branco, ricota ou cottage, que têm bem menos sódio e gordura.",
+  "Troque o macarrão comum por macarrão integral ou feito de grão-de-bico/lentilha, com mais fibra e proteína.",
+  "Troque os embutidos (presunto, salame, salsicha) por peito de peru light ou frango desfiado temperado em casa.",
+  "Troque o molho de tomate industrializado por molho caseiro de tomate fresco batido com alho e manjericão, sem sal adicionado.",
+  "Troque as bolachas recheadas por castanhas ou frutas frescas picadas como lanche entre as refeições.",
+  "Troque o leite integral por leite desnatado ou bebidas vegetais sem açúcar, se houver orientação para reduzir gordura saturada."
+];
+
+// =====================================================
+// ESTADO DOS FILTROS
+// =====================================================
+let refeicaoAtiva = "todas";
+
+function mudarAba(nome){
+  document.querySelectorAll('.tab-conteudo').forEach(el => el.classList.add('hidden'));
+  document.getElementById('tab-' + nome).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('ativo'));
+  document.querySelector(`.tab-btn[data-tab="${nome}"]`).classList.add('ativo');
+}
+
+function tagLabel(tag){
+  const mapa = {
+    baixoIG: {texto:"🩸 Baixo IG", classe:"chip-ig"},
+    baixoSodio: {texto:"🧂 Baixo sódio", classe:"chip-sodio"},
+    gorduraSaudavel: {texto:"🥑 Gordura saudável", classe:"chip-gordura"},
+    controleCalorico: {texto:"⚖️ Controle calórico", classe:"chip-caloria"}
+  };
+  return mapa[tag];
+}
+
+function renderizarReceitas(lista){
+  const container = document.getElementById('listaReceitas');
+  const semResultado = document.getElementById('semResultado');
+  container.innerHTML = "";
+
+  document.getElementById('contadorReceitas').textContent =
+    lista.length + (lista.length === 1 ? " receita encontrada" : " receitas encontradas");
+
+  if(lista.length === 0){
+    semResultado.classList.remove('hidden');
+    return;
+  }
+  semResultado.classList.add('hidden');
+
+  lista.forEach((r, indiceOriginal) => {
+    const idx = receitas.indexOf(r);
+    const chips = r.tags.map(t => {
+      const info = tagLabel(t);
+      return `<span class="chip ${info.classe}">${info.texto}</span>`;
+    }).join("");
+
+    const card = document.createElement('div');
+    card.className = "card-receita";
+    card.innerHTML = `
+      <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
+        <h3 class="text-xl md:text-2xl">${r.nome}</h3>
+        <span class="chip chip-refeicao">${r.refeicao}</span>
+      </div>
+      <div class="mb-3">${chips}</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+        <div class="badge-nutri">⏱️ ${r.tempo} min</div>
+        <div class="badge-nutri">🔥 ${r.calorias} kcal</div>
+        <div class="badge-nutri">🍞 ${r.carboLiquido}g carb. líq.</div>
+        <div class="badge-nutri">🧂 ${r.sodio}mg sódio</div>
+      </div>
+      <button class="btn-grande btn-primario" onclick="abrirModal(${idx})">Ver receita completa</button>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function tagsSelecionadas(){
+  return Array.from(document.querySelectorAll('.filtro-tag:checked')).map(el => el.value);
+}
+
+function filtrarReceitas(){
+  const tags = tagsSelecionadas();
+  let lista = receitas.filter(r => tags.every(t => r.tags.includes(t)));
+  if(refeicaoAtiva !== "todas"){
+    lista = lista.filter(r => r.refeicao === refeicaoAtiva);
+  }
+  renderizarReceitas(lista);
+}
+
+function filtrarPorRefeicao(refeicao, botao){
+  refeicaoAtiva = refeicao;
+  document.querySelectorAll('.filtro-refeicao').forEach(b => {
+    b.classList.remove('btn-primario');
+    b.classList.add('btn-secundario');
+  });
+  botao.classList.remove('btn-secundario');
+  botao.classList.add('btn-primario');
+  filtrarReceitas();
+}
+
+function limparFiltros(){
+  document.querySelectorAll('.filtro-tag').forEach(el => el.checked = false);
+  refeicaoAtiva = "todas";
+  document.querySelectorAll('.filtro-refeicao').forEach(b => {
+    b.classList.remove('btn-primario');
+    b.classList.add('btn-secundario');
+  });
+  document.querySelector('.filtro-refeicao[data-refeicao="todas"]').classList.remove('btn-secundario');
+  document.querySelector('.filtro-refeicao[data-refeicao="todas"]').classList.add('btn-primario');
+  renderizarReceitas(receitas);
+}
+
+function abrirModal(idx){
+  const r = receitas[idx];
+  const chips = r.tags.map(t => {
+    const info = tagLabel(t);
+    return `<span class="chip ${info.classe}">${info.texto}</span>`;
+  }).join("");
+
+  document.getElementById('conteudoModal').innerHTML = `
+    <h2 class="text-2xl mb-2 pr-10">${r.nome}</h2>
+    <div class="mb-3">${chips} <span class="chip chip-refeicao">${r.refeicao}</span></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+      <div class="badge-nutri">⏱️ ${r.tempo} min</div>
+      <div class="badge-nutri">🔥 ${r.calorias} kcal</div>
+      <div class="badge-nutri">🍞 ${r.carboLiquido}g carb. líq.</div>
+      <div class="badge-nutri">🧂 ${r.sodio}mg sódio</div>
+    </div>
+    <p class="text-base text-gray-600 mb-4"><strong>Rendimento:</strong> ${r.porcao}</p>
+
+    <h3 class="text-xl mb-2">Ingredientes</h3>
+    <ul class="list-disc pl-6 mb-4 text-lg space-y-1">
+      ${r.ingredientes.map(i => `<li>${i}</li>`).join("")}
+    </ul>
+
+    <h3 class="text-xl mb-2">Modo de preparo</h3>
+    <p class="text-lg mb-4">${r.preparo}</p>
+
+    <div class="caixa-dica">
+      <h4 class="text-lg mb-1">🦷 Dica de mastigação e digestão</h4>
+      <p class="text-base">${r.dicaMastigacao}</p>
+    </div>
+  `;
+  document.getElementById('modalReceita').classList.remove('hidden');
+}
+
+function fecharModal(){
+  document.getElementById('modalReceita').classList.add('hidden');
+}
+document.getElementById('modalReceita').addEventListener('click', (e) => {
+  if(e.target.id === 'modalReceita') fecharModal();
+});
+
+// =====================================================
+// CALCULADORA DE IMC
+// =====================================================
+function calcularIMC(){
+  const peso = parseFloat(document.getElementById('pesoIMC').value);
+  const alturaCm = parseFloat(document.getElementById('alturaIMC').value);
+  const resultadoDiv = document.getElementById('resultadoIMC');
+
+  if(!peso || !alturaCm || peso <= 0 || alturaCm <= 0){
+    resultadoDiv.classList.remove('hidden');
+    resultadoDiv.innerHTML = `<div class="resultado-imc" style="background:#FFEBEE; color:#B71C1C;">Por favor, preencha peso e altura corretamente. 🙏</div>`;
+    return;
+  }
+
+  const alturaM = alturaCm / 100;
+  const imc = peso / (alturaM * alturaM);
+  let classificacao = "", bg = "", fg = "";
+
+  if(imc < 18.5){ classificacao = "Abaixo do peso"; bg = "#FFF3E0"; fg = "#E65100"; }
+  else if(imc < 25){ classificacao = "Peso adequado"; bg = "#E8F5E9"; fg = "#1E4620"; }
+  else if(imc < 30){ classificacao = "Sobrepeso"; bg = "#FFF8E1"; fg = "#F57F17"; }
+  else if(imc < 35){ classificacao = "Obesidade grau I"; bg = "#FFEBEE"; fg = "#C62828"; }
+  else if(imc < 40){ classificacao = "Obesidade grau II"; bg = "#FFEBEE"; fg = "#B71C1C"; }
+  else { classificacao = "Obesidade grau III"; bg = "#FFEBEE"; fg = "#7F0000"; }
+
+  resultadoDiv.classList.remove('hidden');
+  resultadoDiv.innerHTML = `
+    <div class="resultado-imc" style="background:${bg}; color:${fg};">
+      Seu IMC é <span style="font-size:1.6rem">${imc.toFixed(1)}</span><br>
+      Classificação: ${classificacao}
+    </div>
+    <p class="text-base text-gray-600 mt-3">Lembrete: o IMC não avalia diretamente massa muscular, gordura visceral ou circunferência abdominal — fatores muito importantes após os 50 anos. Use este resultado como ponto de partida para conversar com seu médico ou nutricionista.</p>
+  `;
+}
+
+// =====================================================
+// DICA DO DIA
+// =====================================================
+let indiceDicaAtual = 0;
+
+function mostrarDica(indice){
+  document.getElementById('dicaDoDia').textContent = dicas[indice];
+}
+
+function proximaDica(){
+  indiceDicaAtual = (indiceDicaAtual + 1) % dicas.length;
+  mostrarDica(indiceDicaAtual);
+}
+
+function renderizarListaDicas(){
+  const container = document.getElementById('listaDicas');
+  container.innerHTML = dicas.map(d => `
+    <div class="bg-green-50 rounded-xl p-4 text-base">${d}</div>
+  `).join("");
+}
+
+// =====================================================
+// INICIALIZAÇÃO
+// =====================================================
+function iniciar(){
+  renderizarReceitas(receitas);
+
+  const hoje = new Date();
+  const diaDoAno = Math.floor((hoje - new Date(hoje.getFullYear(), 0, 0)) / 86400000);
+  indiceDicaAtual = diaDoAno % dicas.length;
+  mostrarDica(indiceDicaAtual);
+  renderizarListaDicas();
+}
+
+iniciar();
+</script>
+</body>
+</html>

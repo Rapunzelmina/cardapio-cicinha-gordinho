@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, viewport-fit=cover">
+<title>Cardápio da Cicinha & do Gordinho</title>
+
+<!-- ===== PWA: instalável na tela de início do celular ===== -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E4620">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cardápio C&G">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css">
+<style>
+  :root{
+    --verde-escuro:#1E4620;
+    --verde-medio:#2E7D32;
+    --verde-claro:#E8F5E9;
+    --azul-escuro:#0D47A1;
+    --fundo:#FBFBF7;
+    --texto:#1A1A1A;
+  }
+  html{ font-size:19px; }
+  body{
+    background:var(--fundo);
+    color:var(--texto);
+    font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+    line-height:1.55;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  h1,h2,h3,h4{ color:var(--verde-escuro); font-weight:800; }
+  .btn-grande{
+    font-size:1.1rem; padding:14px 22px; border-radius:14px; font-weight:700;
+    transition:transform .12s ease; cursor:pointer; border:none;
+  }
+  .btn-grande:active{ transform:scale(.97); }
+  .btn-primario{ background:var(--verde-escuro); color:#fff; }
+  .btn-primario:hover{ background:var(--verde-medio); }
+  .btn-secundario{ background:#fff; color:var(--verde-escuro); border:3px solid var(--verde-escuro); }
+  .btn-secundario:hover{ background:var(--verde-claro); }
+  .tab-btn{ font-size:1.05rem; font-weight:700; padding:12px 16px; border-radius:14px 14px 0 0; cursor:pointer; border:none; background:#ddd; color:#333; }
+  .tab-btn.ativo{ background:var(--verde-escuro); color:#fff; }
+  .card-receita{
+    background:#fff; border:2px solid #d8e5d9; border-radius:18px; padding:22px;
+    box-shadow:0 3px 10px rgba(0,0,0,.06); margin-bottom:22px;
+  }
+  .chip{ display:inline-block; font-size:.9rem; font-weight:700; padding:6px 13px; border-radius:999px; margin:3px 5px 3px 0; color:#fff; }
+  .chip-ig{ background:#2E7D32; }
+  .chip-sodio{ background:#0D47A1; }
+  .chip-gordura{ background:#EF6C00; }
+  .chip-caloria{ background:#6A1B9A; }
+  .chip-refeicao{ background:#455A64; }
+  .chip-finde{ background:#AD1457; }
+  .badge-nutri{ background:var(--verde-claro); border-radius:12px; padding:11px 10px; text-align:center; font-weight:700; color:var(--verde-escuro); font-size:.95rem; }
+  .checkbox-grande{ width:26px; height:26px; accent-color:var(--verde-escuro); cursor:pointer; }
+  input[type=number], input[type=text]{ font-size:1.2rem; padding:12px 14px; border-radius:12px; border:2px solid #b7c9b8; width:100%; }
+  input[type=number]:focus{ outline:3px solid var(--verde-medio); border-color:var(--verde-medio); }
+  .caixa-dica{ background:#FFF8E1; border:3px dashed #F9A825; border-radius:18px; padding:24px; }
+  .caixa-alerta{ background:#FDECEA; border:3px dashed #C62828; border-radius:18px; padding:24px; }
+  .resultado-imc{ border-radius:18px; padding:22px; font-size:1.25rem; font-weight:800; text-align:center; }
+  .foto-casal{ width:100%; max-height:320px; object-fit:cover; border-radius:18px; box-shadow:0 4px 14px rgba(0,0,0,.15); }
+  #avisoInstalar{ display:none; }
+
+  /* Popup da receita: altura travada e barra de fechar sempre visível,
+     mesmo rolando o texto da receita lá dentro. */
+  #modalReceita{
+    padding-top: max(1rem, env(safe-area-inset-top));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .modal-caixa{
+    max-width: 42rem;
+    max-height: 85vh;
+    max-height: 85dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  .modal-barra-fechar{
+    flex-shrink: 0;
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 14px;
+    border-bottom: 2px solid #e7ece7;
+    border-radius: 18px 18px 0 0;
+    background: #fff;
+  }
+  .modal-barra-fechar .btn-grande{ padding: 10px 18px; font-size: 1rem; }
+  .modal-conteudo-rolavel{
+    overflow-y: auto;
+    padding: 8px 24px 24px 24px;
+    -webkit-overflow-scrolling: touch;
+  }
+</style>
+</head>
+<body class="pb-20">
+
+<header class="bg-white border-b-4 border-green-800 shadow-sm">
+  <div class="max-w-5xl mx-auto px-5 py-4">
+    <h1 class="text-2xl md:text-4xl">🥑 Cardápio da Cicinha & do Gordinho</h1>
+    <p class="text-base md:text-lg mt-1 text-gray-700">Comer bem, ficar saciado e cuidar da saúde juntos — 47 receitas para diabetes, hipertensão, colesterol e controle de peso, com opções econômicas.</p>
+  </div>
+</header>
+
+<div id="avisoInstalar" class="max-w-5xl mx-auto px-5 mt-4">
+  <div class="caixa-dica flex flex-wrap items-center justify-between gap-3">
+    <p class="text-base font-semibold m-0">📲 Dica: no menu do navegador, toque em "Adicionar à Tela de Início" para instalar este app no seu celular.</p>
+    <button class="btn-grande btn-secundario" onclick="document.getElementById('avisoInstalar').style.display='none'">Entendi</button>
+  </div>
+</div>
+
+<main class="max-w-5xl mx-auto px-5 mt-6">
+
+  <img src="casal.jpg" alt="Cicinha e Gordinho" class="foto-casal mb-6">
+
+  <div class="bg-white border-2 border-green-100 rounded-2xl p-4 mb-6 shadow-sm">
+    💪 <strong>Perfil do casal:</strong> Cicinha (52 anos, 70kg) e Gordinho (55 anos, 72kg).
+    🎯 <strong>Foco:</strong> comer fartura de ovos, frango, peixe, cuscuz/tapioca e legumes para emagrecer sem passar fome, controlando diabetes, pressão e colesterol.
+  </div>
+
+  <nav class="flex flex-wrap gap-2 mb-4" role="tablist">
+    <button class="tab-btn ativo" data-tab="receitas" onclick="mudarAba('receitas')">🍽️ Receitas</button>
+    <button class="tab-btn" data-tab="imc" onclick="mudarAba('imc')">⚖️ IMC</button>
+    <button class="tab-btn" data-tab="dicas" onclick="mudarAba('dicas')">💡 Dicas</button>
+    <button class="tab-btn" data-tab="compras" onclick="mudarAba('compras')">🛒 Compras</button>
+  </nav>
+
+  <!-- ===================== ABA RECEITAS ===================== -->
+  <section id="tab-receitas" class="tab-conteudo">
+
+    <div class="bg-white border-2 border-green-100 rounded-2xl p-5 mb-6 shadow-sm">
+      <h2 class="text-xl mb-3">Filtrar por restrição médica</h2>
+      <p class="text-sm text-gray-600 mb-4">Marque uma ou mais opções. Mostramos só as receitas que atendem <strong>todas</strong> as marcadas.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <label class="flex items-center gap-3 bg-green-50 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" class="checkbox-grande filtro-tag" value="baixoIG" onchange="filtrarReceitas()">
+          <span class="text-base font-semibold">🩸 Baixo índice glicêmico</span>
+        </label>
+        <label class="flex items-center gap-3 bg-blue-50 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" class="checkbox-grande filtro-tag" value="baixoSodio" onchange="filtrarReceitas()">
+          <span class="text-base font-semibold">🧂 Baixo sódio</span>
+        </label>
+        <label class="flex items-center gap-3 bg-orange-50 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" class="checkbox-grande filtro-tag" value="gorduraSaudavel" onchange="filtrarReceitas()">
+          <span class="text-base font-semibold">🥑 Gorduras saudáveis</span>
+        </label>
+        <label class="flex items-center gap-3 bg-purple-50 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" class="checkbox-grande filtro-tag" value="controleCalorico" onchange="filtrarReceitas()">
+          <span class="text-base font-semibold">⚖️ Controle calórico</span>
+        </label>
+      </div>
+
+      <h3 class="text-lg mb-2">Filtrar por refeição</h3>
+      <div class="flex flex-wrap gap-2" id="filtrosRefeicao"></div>
+
+      <div class="mt-4 flex flex-wrap gap-3 items-center">
+        <button class="btn-grande btn-secundario" onclick="limparFiltros()">🔄 Limpar filtros</button>
+        <span id="contadorReceitas" class="text-base font-bold text-green-800"></span>
+      </div>
+    </div>
+
+    <div id="listaReceitas"></div>
+    <p id="semResultado" class="hidden text-lg text-center text-gray-600 bg-white border-2 border-dashed border-gray-300 rounded-2xl p-10">
+      Nenhuma receita encontrada com esses filtros. Tente marcar menos opções. 🙂
+    </p>
+  </section>
+
+  <!-- ===================== ABA IMC ===================== -->
+  <section id="tab-imc" class="tab-conteudo hidden">
+    <div class="bg-white border-2 border-green-100 rounded-2xl p-6 shadow-sm">
+      <h2 class="text-2xl mb-2">⚖️ Calculadora de IMC</h2>
+      <p class="text-base text-gray-700 mb-5">O IMC é um indicativo geral de peso e não substitui avaliação médica ou nutricional — especialmente depois dos 50 anos.</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
+        <div>
+          <label class="block text-lg font-semibold mb-1" for="pesoIMC">Peso (kg)</label>
+          <input type="number" id="pesoIMC" min="20" max="300" step="0.1" placeholder="Ex: 72">
+        </div>
+        <div>
+          <label class="block text-lg font-semibold mb-1" for="alturaIMC">Altura (cm)</label>
+          <input type="number" id="alturaIMC" min="100" max="230" step="0.1" placeholder="Ex: 170">
+        </div>
+      </div>
+
+      <button class="btn-grande btn-primario w-full sm:w-auto" onclick="calcularIMC()">Calcular IMC</button>
+
+      <div id="resultadoIMC" class="mt-6 hidden"></div>
+
+      <div class="mt-8 bg-green-50 rounded-xl p-5">
+        <h3 class="text-lg mb-2">📌 Faixas de referência (adultos)</h3>
+        <ul class="text-sm space-y-1 list-disc pl-6">
+          <li>Abaixo de 18,5 — Abaixo do peso</li>
+          <li>18,5 a 24,9 — Peso adequado</li>
+          <li>25,0 a 29,9 — Sobrepeso</li>
+          <li>30,0 a 34,9 — Obesidade grau I</li>
+          <li>35,0 a 39,9 — Obesidade grau II</li>
+          <li>40,0 ou mais — Obesidade grau III</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ABA DICAS ===================== -->
+  <section id="tab-dicas" class="tab-conteudo hidden">
+    <div class="caixa-alerta mb-6">
+      <h2 class="text-xl mb-3">💡 Dica de ouro contra a fome</h2>
+      <p class="text-lg font-semibold">Se vocês sentirem fome fazendo dieta, significa que comeram poucos legumes! No almoço e no jantar, encham o prato com brócolis, abóbora, vagem e folhas — eles enchem o estômago fisicamente, tirando a fome sem subir o peso ou a glicose.</p>
+    </div>
+
+    <div class="caixa-dica mb-6">
+      <h2 class="text-xl mb-3">🔄 Troca inteligente do dia</h2>
+      <p id="dicaDoDia" class="text-lg font-semibold text-gray-800"></p>
+      <button class="btn-grande btn-secundario mt-4" onclick="proximaDica()">Ver outra dica ➜</button>
+    </div>
+
+    <div class="bg-white border-2 border-green-100 rounded-2xl p-6 shadow-sm">
+      <h3 class="text-lg mb-4">📋 Todas as trocas inteligentes</h3>
+      <div id="listaDicas" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- ===================== ABA COMPRAS ===================== -->
+  <section id="tab-compras" class="tab-conteudo hidden">
+    <div class="bg-white border-2 border-green-100 rounded-2xl p-6 shadow-sm">
+      <h2 class="text-2xl mb-4">🛒 Lista de compras da semana</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6" id="listaCompras"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modal de receita completa -->
+<div id="modalReceita" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+  <div class="modal-caixa bg-white rounded-2xl w-full">
+    <div class="modal-barra-fechar">
+      <button onclick="fecharModal()" class="btn-grande btn-secundario" aria-label="Fechar receita">✕ Fechar</button>
+    </div>
+    <div class="modal-conteudo-rolavel">
+      <div id="conteudoModal"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="max-w-5xl mx-auto px-5 mt-10 text-center text-sm text-gray-500">
+  <p>Os valores nutricionais são estimativas aproximadas por porção, apenas para referência — não substituem orientação de médicos ou nutricionistas.</p>
+</footer>
+
+<script>
+// =====================================================
+// BASE DE DADOS DE RECEITAS (47 receitas)
+// =====================================================
+const receitas = [
+  // ---------- RECEITAS CLÁSSICAS (12) ----------
+  {
+    nome: "Omelete de claras com espinafre e tomate",
+    refeicao: "Café da Manhã",
+    tags: ["baixoIG","baixoSodio","gorduraSaudavel","controleCalorico"],
+    tempo: 10, calorias: 180, carboLiquido: 4, sodio: 120,
+    ingredientes: ["4 claras de ovo + 1 ovo inteiro","1 xícara de folhas de espinafre picadas","1/2 tomate picado sem sementes","1 colher de chá de azeite de oliva","Ervas frescas (cebolinha, orégano) a gosto"],
+    preparo: "Refogue o espinafre e o tomate no azeite por 2 minutos. Bata as claras com o ovo e as ervas, despeje na frigideira e cozinhe em fogo baixo até firmar.",
+    beneficio: "Proteína magra e baixo carboidrato ajudam a manter a glicose estável logo pela manhã.",
+    extra: "Cozinhe até o ovo ficar bem macio; a textura fica úmida e fácil de mastigar e engolir.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Aveia cremosa com chia e frutas vermelhas",
+    refeicao: "Café da Manhã",
+    tags: ["baixoIG","controleCalorico"],
+    tempo: 5, calorias: 220, carboLiquido: 22, sodio: 5,
+    ingredientes: ["3 colheres de sopa de aveia em flocos finos","1 colher de sopa de chia","200ml de leite desnatado ou bebida vegetal sem açúcar","1/2 xícara de morangos ou amoras picadas"],
+    preparo: "Misture a aveia, a chia e o leite num pote e deixe descansar na geladeira por pelo menos 20 minutos. Cubra com as frutas antes de servir.",
+    beneficio: "As fibras da aveia e da chia retardam a absorção de açúcar, evitando picos de glicose.",
+    extra: "Deixar de molho amolece bem os flocos, evitando textura áspera na hora de engolir.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Salmão grelhado com brócolis no vapor",
+    refeicao: "Jantar",
+    tags: ["gorduraSaudavel","baixoSodio","baixoIG"],
+    tempo: 25, calorias: 320, carboLiquido: 8, sodio: 95,
+    ingredientes: ["1 filé de salmão (140g)","1 xícara de floretes de brócolis","Suco de 1/2 limão","1 colher de chá de azeite de oliva","Alho e ervas a gosto (sem sal)"],
+    preparo: "Tempere o salmão com limão, alho e ervas. Grelhe em frigideira antiaderente por 4 minutos de cada lado. Cozinhe o brócolis no vapor até ficar bem macio.",
+    beneficio: "Ômega-3 do salmão ajuda a reduzir o colesterol ruim e protege o coração.",
+    extra: "Cozinhe o brócolis além do ponto 'al dente' para ficar bem fácil de mastigar.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Frango desfiado com abobrinha refogada",
+    refeicao: "Almoço",
+    tags: ["baixoSodio","controleCalorico","baixoIG"],
+    tempo: 30, calorias: 280, carboLiquido: 10, sodio: 140,
+    ingredientes: ["150g de peito de frango cozido e desfiado","1 abobrinha média em cubos pequenos","1/2 cebola picada","1 colher de chá de azeite","Cúrcuma e orégano a gosto"],
+    preparo: "Refogue a cebola no azeite, junte a abobrinha e cozinhe até ficar bem macia. Acrescente o frango desfiado e as especiarias, misture bem por 3 minutos.",
+    beneficio: "Prato leve e com baixo sódio, ideal para quem controla a pressão arterial.",
+    extra: "Desfiar bem o frango em fios finos facilita muito a mastigação.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Sopa cremosa de lentilha com legumes",
+    refeicao: "Jantar",
+    tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 40, calorias: 210, carboLiquido: 25, sodio: 180,
+    ingredientes: ["1/2 xícara de lentilha","1 cenoura picada","1 talo de aipo picado","1/2 cebola picada","700ml de água ou caldo caseiro sem sal","Louro e cominho a gosto"],
+    preparo: "Refogue a cebola, adicione a lentilha, a cenoura, o aipo e o caldo. Cozinhe em fogo baixo por 30 minutos até a lentilha desmanchar.",
+    beneficio: "Rica em fibras solúveis, ajuda a controlar glicose e colesterol ao mesmo tempo.",
+    extra: "Cozinhar até desmanchar cria uma sopa cremosa, ideal para dificuldade de mastigar.",
+    porcao: "1 tigela grande"
+  },
+  {
+    nome: "Salada morna de grão-de-bico com azeite e limão",
+    refeicao: "Almoço",
+    tags: ["gorduraSaudavel","baixoIG"],
+    tempo: 15, calorias: 260, carboLiquido: 24, sodio: 90,
+    ingredientes: ["1 xícara de grão-de-bico cozido","1/2 pepino picado sem casca","1 tomate picado sem sementes","1 colher de sopa de azeite extravirgem","Suco de limão e salsinha a gosto"],
+    preparo: "Amasse levemente parte do grão-de-bico com um garfo, misture com os demais ingredientes e tempere com azeite, limão e salsinha.",
+    beneficio: "Combina proteína vegetal e gorduras boas do azeite para saciedade prolongada.",
+    extra: "Amassar parte do grão-de-bico deixa a salada mais macia e fácil de digerir.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Tilápia assada com ervas e limão",
+    refeicao: "Jantar",
+    tags: ["baixoSodio","gorduraSaudavel","controleCalorico"],
+    tempo: 30, calorias: 240, carboLiquido: 3, sodio: 85,
+    ingredientes: ["1 filé de tilápia (150g)","Suco de 1 limão","1 colher de chá de azeite","Alecrim, salsinha e alho a gosto"],
+    preparo: "Tempere o peixe com limão, azeite e ervas. Asse a 200°C por 20 minutos até ficar macio e soltando em lascas.",
+    beneficio: "Peixe magro e de baixo sódio, ótimo para hipertensão e colesterol.",
+    extra: "O peixe branco assado já é naturalmente macio e se desfaz em lascas.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Purê cremoso de couve-flor com azeite",
+    refeicao: "Almoço",
+    tags: ["baixoIG","controleCalorico","gorduraSaudavel"],
+    tempo: 20, calorias: 120, carboLiquido: 8, sodio: 100,
+    ingredientes: ["1/2 couve-flor em floretes","1 colher de sopa de azeite de oliva","1 dente de alho","Noz-moscada a gosto"],
+    preparo: "Cozinhe a couve-flor no vapor até ficar bem macia. Bata no processador com azeite, alho levemente refogado e noz-moscada até formar um purê liso.",
+    beneficio: "Substitui o purê de batata tradicional com muito menos carboidrato.",
+    extra: "Textura cremosa e lisa, fácil de engolir para quem tem dificuldade de mastigar.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Iogurte natural com linhaça e morango",
+    refeicao: "Lanche da Tarde",
+    tags: ["baixoIG","controleCalorico"],
+    tempo: 5, calorias: 150, carboLiquido: 12, sodio: 55,
+    ingredientes: ["1 pote de iogurte natural integral ou desnatado sem açúcar","1 colher de sopa de linhaça dourada moída","4 morangos maduros picados pequenos"],
+    preparo: "Misture a linhaça no iogurte e finalize com os morangos picados por cima.",
+    beneficio: "Combinação leve que ajuda no controle de peso sem picos de açúcar.",
+    extra: "Escolha frutas bem maduras e pique em pedaços pequenos.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Panqueca macia de banana e aveia",
+    refeicao: "Café da Manhã",
+    tags: ["baixoIG","controleCalorico"],
+    tempo: 15, calorias: 200, carboLiquido: 26, sodio: 40,
+    ingredientes: ["1 banana madura amassada","2 ovos","3 colheres de sopa de aveia em flocos finos","Canela a gosto"],
+    preparo: "Misture todos os ingredientes até formar uma massa homogênea. Cozinhe pequenas porções em frigideira antiaderente, virando quando dourar de leve.",
+    beneficio: "Doce natural da banana substitui açúcar refinado nesse café da manhã.",
+    extra: "A banana madura garante uma panqueca úmida e fácil de mastigar.",
+    porcao: "2 panquecas pequenas"
+  },
+  {
+    nome: "Espaguete de abobrinha ao molho de tomate",
+    refeicao: "Jantar",
+    tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 20, calorias: 160, carboLiquido: 12, sodio: 130,
+    ingredientes: ["1 abobrinha grande cortada em tiras finas","2 tomates maduros","1 dente de alho","1 colher de chá de azeite","Manjericão fresco a gosto"],
+    preparo: "Bata os tomates com o alho para o molho e refogue no azeite por 10 minutos. Refogue as tiras de abobrinha por 3-4 minutos até ficarem macias.",
+    beneficio: "Substitui a massa tradicional, reduzindo bastante o carboidrato do prato.",
+    extra: "Refogar bem a abobrinha até ficar macia facilita a mastigação.",
+    porcao: "1 porção individual"
+  },
+  {
+    nome: "Mix de castanhas e frutas secas (porção controlada)",
+    refeicao: "Lanche da Tarde",
+    tags: ["gorduraSaudavel"],
+    tempo: 2, calorias: 180, carboLiquido: 9, sodio: 5,
+    ingredientes: ["5 castanhas-do-pará ou castanha-de-caju picadas","1 colher de sopa de uvas-passas ou damasco picado sem açúcar"],
+    preparo: "Pique as castanhas em pedaços pequenos e misture com as frutas secas picadas.",
+    beneficio: "Gorduras boas para o coração — atenção à porção por ser calórico.",
+    extra: "Picar bem as castanhas evita pedaços grandes e duros.",
+    porcao: "1 porção pequena (aprox. 20g)"
+  },
+
+  // ---------- RECEITAS DA CICINHA & DO GORDINHO (28) ----------
+  {
+    nome: "🍳 Ovos Mexidos Volumosos com Mamão Antifome",
+    refeicao: "Café da Manhã", tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 15, calorias: 230, carboLiquido: 16, sodio: 90,
+    ingredientes: ["4 ovos inteiros","1 xícara de abobrinha ralada e tomate picado","1 colher de chá de azeite de oliva","1 banda grande de mamão formosa (aprox. 300g)","2 colheres de sopa de farelo de aveia"],
+    preparo: "Refogue a abobrinha e o tomate no azeite. Junte os ovos batidos e mexa até cozinhar. Sirva o mamão polvilhado com o farelo de aveia.",
+    beneficio: "A aveia e os legumes seguram a digestão, controlando o diabetes e soltando o intestino logo cedo.",
+    porcao: "Dividir em 2 pratos iguais. Metade dos ovos e metade do mamão para cada um."
+  },
+  {
+    nome: "🌾 Cuscuz com Ovo Estalado e Queijo Light",
+    refeicao: "Café da Manhã", tags: ["controleCalorico"],
+    tempo: 15, calorias: 265, carboLiquido: 15, sodio: 320,
+    ingredientes: ["1 xícara de flocão de milho (hidratado com água e uma pitada leve de sal)","4 ovos inteiros","2 fatias de queijo minas frescal light picadas","1 colher de chá de manteiga (só para untar)"],
+    preparo: "Cozinhe o cuscuz na cuscuzeira. Faça os ovos estalados na frigideira untada. Misture o cuscuz quente com o queijo e coloque os ovos por cima.",
+    beneficio: "O cuscuz de milho dá muita energia; junto com ovo e queijo evita que a glicose suba rápido, segurando a fome por horas.",
+    porcao: "Metade do cuscuz e 2 ovos para cada um."
+  },
+  {
+    nome: "🍳 Crepioca de Frango Desfiado",
+    refeicao: "Café da Manhã", tags: ["baixoIG","controleCalorico"],
+    tempo: 15, calorias: 230, carboLiquido: 14, sodio: 200,
+    ingredientes: ["2 ovos inteiros","2 colheres de sopa de goma de tapioca","4 colheres de sopa cheias de frango desfiado temperado","1 colher de sopa de sementes de chia"],
+    preparo: "Bata os ovos com a tapioca e a chia. Despeje metade em uma frigideira para fazer um disco, recheie com metade do frango e feche. Repita com a outra metade.",
+    beneficio: "Misturar a tapioca com ovo e chia reduz o índice glicêmico dela, dando muita saciedade.",
+    porcao: "1 crepioca bem recheada para cada um."
+  },
+  {
+    nome: "🥪 Omelete de Ervas com Pão Integral Tostado",
+    refeicao: "Café da Manhã", tags: ["baixoIG","controleCalorico"],
+    tempo: 10, calorias: 230, carboLiquido: 15, sodio: 180,
+    ingredientes: ["4 ovos inteiros","Orégano, salsinha e cebolinha a gosto","2 fatias de pão 100% integral tostadas","Tomate em rodelas com um fiozinho de azeite"],
+    preparo: "Bata os ovos com as ervas e uma pitada leve de sal. Faça os omeletes na frigideira antiaderente. Sirva com o pão integral e o tomate.",
+    beneficio: "As ervas naturais dão sabor sem precisar usar sal, protegendo a pressão arterial.",
+    porcao: "Metade do omelete e 1 fatia de pão integral para cada."
+  },
+  {
+    nome: "🥣 Iogurte com Goiaba Fruta Picada",
+    refeicao: "Lanche da Manhã", tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 5, calorias: 150, carboLiquido: 13, sodio: 55,
+    ingredientes: ["2 potes de iogurte natural integral ou desnatado (sem açúcar)","1 goiaba vermelha inteira com casca, picada em cubinhos","1 colher de sopa de sementes de chia"],
+    preparo: "Misture os cubos de goiaba fresca e a chia no iogurte. Deixe descansar por 5 minutos antes de comer.",
+    beneficio: "A goiaba fruta pura é rica em fibras e vitamina C, ajudando a controlar a pressão e a glicose.",
+    porcao: "1 pote preparado para a Cicinha e 1 para o Gordinho."
+  },
+  {
+    nome: "🍎 Maçã Assada com Canela e Chocolate 70%",
+    refeicao: "Lanche da Manhã", tags: ["baixoSodio"],
+    tempo: 5, calorias: 210, carboLiquido: 24, sodio: 5,
+    ingredientes: ["2 maçãs grandes inteiras","Canela em pó a gosto","2 quadradinhos (20g) de chocolate 70% cacau ralado"],
+    preparo: "Retire o miolo das maçãs, salpique bastante canela e leve ao micro-ondas por 3 minutos. Cubra com as raspas de chocolate quente.",
+    beneficio: "O chocolate amargo melhora a circulação do sangue e ajuda a acalmar a vontade de doce.",
+    porcao: "1 super maçã achocolatada para cada."
+  },
+  {
+    nome: "🍐 Tacinhas de Goiaba e Pêra com Aveia",
+    refeicao: "Lanche da Manhã", tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 5, calorias: 170, carboLiquido: 22, sodio: 5,
+    ingredientes: ["1 goiaba vermelha fresca fatiada","1 pêra média com casca fatiada","2 colheres de sopa de farelo de aveia"],
+    preparo: "Misture as duas frutas picadas em duas tacinhas e salpique o farelo de aveia por cima.",
+    beneficio: "A união da goiaba com a pêra e a aveia cria uma barreira de fibras que ajuda a limpar o colesterol ruim (LDL).",
+    porcao: "Uma tacinha bem farta de frutas para cada um."
+  },
+  {
+    nome: "🥜 Castanhas com Morangos Frescos",
+    refeicao: "Lanche da Manhã", tags: ["gorduraSaudavel","baixoIG","baixoSodio"],
+    tempo: 2, calorias: 135, carboLiquido: 8, sodio: 2,
+    ingredientes: ["8 unidades de castanha-do-pará ou de caju (sem sal)","1 xícara de morangos limpos cortados ao meio"],
+    preparo: "Basta dividir as castanhas e os morangos em dois potinhos.",
+    beneficio: "Gorduras excelentes para o coração e frutas com pouquíssimo açúcar.",
+    porcao: "Metade para cada um."
+  },
+  {
+    nome: "🥗 Super Prato de Frango com Legumes Rústicos",
+    refeicao: "Almoço", tags: ["baixoSodio","gorduraSaudavel","controleCalorico"],
+    tempo: 30, calorias: 305, carboLiquido: 28, sodio: 180,
+    ingredientes: ["350g de peito de frango em cubos grelhado","1 brócolis inteiro em floretes","2 cenouras grandes em rodelas","1 chuchu grande em cubos","1 colher de sopa de azeite de oliva","4 colheres de sopa de arroz integral cozido"],
+    preparo: "Cozinhe os legumes no vapor para ficarem firmes. Grelhe o frango no azeite. Monte os pratos caprichando na quantidade de legumes.",
+    beneficio: "O potássio do brócolis e do chuchu ajuda a baixar a pressão arterial de forma natural.",
+    porcao: "Divida em 2 pratos gigantes. 70% do prato deve ser de legumes."
+  },
+  {
+    nome: "🐟 Peixe ao Forno com Cama de Tomate e Cebola",
+    refeicao: "Almoço", tags: ["gorduraSaudavel","baixoSodio"],
+    tempo: 30, calorias: 410, carboLiquido: 34, sodio: 150,
+    ingredientes: ["400g de filé de tilápia, pescada ou merluza","2 tomates grandes e 2 cebolas em rodelas grossas","1 pimentão verde em tiras","Azeite de oliva, alho e limão a gosto","2 batatas-doces médias cozidas"],
+    preparo: "Faça uma cama com os tomates e cebolas na assadeira. Coloque o peixe temperado por cima e cubra com o resto dos vegetais. Regue com azeite e asse por 25 minutos.",
+    beneficio: "O peixe reduz o colesterol ruim e protege o coração devido às gorduras saudáveis.",
+    porcao: "Metade do peixe com legumes e 1 batata-doce média para cada."
+  },
+  {
+    nome: "🥩 Carne Moída Magra com Vagem e Abóbora",
+    refeicao: "Almoço", tags: ["baixoIG","controleCalorico"],
+    tempo: 30, calorias: 380, carboLiquido: 25, sodio: 200,
+    ingredientes: ["300g de patinho moído (carne vermelha super magra)","2 xícaras de vagem picada","2 xícaras de abóbora cabotiá em cubos","Alho, cebola e uma pitada leve de sal","4 colheres de sopa de feijão carioca (pouco caldo)"],
+    preparo: "Refogue a carne vermelha com alho e cebola. Adicione a vagem e a abóbora na mesma panela, abafe e deixe cozinhar no vapor da carne.",
+    beneficio: "A abóbora e a vagem trazem fibras pesadas para dar saciedade prolongada, sem subir o açúcar.",
+    porcao: "Dois pratos fundos bem cheios."
+  },
+  {
+    nome: "🌾 Cuscuz Nordestino Farto com Frango e Legumes",
+    refeicao: "Almoço", tags: ["controleCalorico"],
+    tempo: 25, calorias: 305, carboLiquido: 20, sodio: 180,
+    ingredientes: ["1 xícara de cuscuz de milho pronto e soltinho","300g de peito de frango desfiado e bem temperado","1 xícara de cenoura ralada e vagem picadinha cozidas","1 cebola picada e 1 colher de sopa de azeite"],
+    preparo: "Refogue a cebola no azeite, junte o frango desfiado e os legumes cozidos. Jogue o cuscuz pronto na panela e misture tudo, deixando bem molhadinho.",
+    beneficio: "Substitui o arroz e feijão básico! Vira um prato único que sustenta muito sem pesar na balança.",
+    porcao: "Metade da panela para cada um."
+  },
+  {
+    nome: "🐟 Moqueca de Peixe com Pirão Saudável",
+    refeicao: "Almoço", tags: ["gorduraSaudavel"], observacao: "Ideal para fim de semana",
+    tempo: 30, calorias: 385, carboLiquido: 23, sodio: 220,
+    ingredientes: ["500g de postas de cação ou merluza (peixe firme)","2 tomates, 1 cebola e 1 pimentão em rodelas","2 colheres de sopa de leite de coco light","1 colher de sopa de azeite de oliva","3 colheres de sopa de farinha de mandioca (para o pirão)","Coentro e limão a gosto"],
+    preparo: "Monte camadas de vegetais e peixe na panela. Regue com leite de coco, azeite e limão e cozinhe por 15 minutos. Use um pouco do caldo fervendo em outra panela e mexa com a farinha até virar um pirão cremoso.",
+    beneficio: "Prato clássico e saboroso, sem a gordura pesada do dendê. O pirão controlado mata a vontade com segurança.",
+    porcao: "Dividir o peixe igualmente, com 2 colheres de sopa de pirão para cada e muita salada."
+  },
+  {
+    nome: "🐟 Peixe Assado com Vinagrete",
+    refeicao: "Almoço", tags: ["gorduraSaudavel","baixoSodio"], observacao: "Ideal para fim de semana",
+    tempo: 35, calorias: 400, carboLiquido: 38, sodio: 160,
+    ingredientes: ["1 peixe inteiro limpo de aprox. 600g (tainha ou tilápia)","Alho, limão e cheiro-verde","Para o vinagrete: 2 tomates, 1 cebola, 1 pepino picadinho, azeite e vinagre","4 batatas-doces pequenas assadas"],
+    preparo: "Asse o peixe temperado no forno ou brasa. Monte o vinagrete misturando os cubos. Sirva as batatas assadas com casca.",
+    beneficio: "O pepino no vinagrete dá muito volume físico no prato, ajudando a ficar satisfeito com pouca caloria.",
+    porcao: "Metade do peixe para cada, abusando do vinagrete e 2 batatas pequenas."
+  },
+  {
+    nome: "🐟 Bacalhoada Saudável da Cicinha",
+    refeicao: "Almoço", tags: ["gorduraSaudavel"], observacao: "Ideal para fim de semana — atenção ao sódio mesmo dessalgado",
+    tempo: 45, calorias: 330, carboLiquido: 22, sodio: 380,
+    ingredientes: ["400g de lombo de bacalhau (MUITO BEM DESSALGADO)","2 batatas médias e 2 cebolas em rodelas","1 pimentão amarelo e 1 vermelho em rodelas","1 xícara de azeitonas pretas (lavadas)","2 colheres de sopa de azeite de oliva extra virgem"],
+    preparo: "Monte camadas de batata, bacalhau e vegetais em um refratário. Coloque as azeitonas e regue com azeite. Asse coberto com papel alumínio por 30 minutos.",
+    beneficio: "O bacalhau fornece ômega-3 que limpa o colesterol e protege o coração. A dessalga correta e prolongada é essencial para não sobrecarregar a pressão.",
+    porcao: "Dividir igualmente em duas porções fartas."
+  },
+  {
+    nome: "🐟 Escondidinho de Peixe com Purê de Abóbora",
+    refeicao: "Almoço", tags: ["baixoIG","controleCalorico"], observacao: "Ideal para fim de semana",
+    tempo: 35, calorias: 270, carboLiquido: 14, sodio: 160,
+    ingredientes: ["400g de filé de tilápia cozido e desfiado","1 cebola, alho e tomate para refogar","Metade de uma abóbora cabotiá cozida e amassada","2 colheres de sopa de requeijão light","Salada de folhas para acompanhar"],
+    preparo: "Refogue o peixe desfiado com os temperos. Misture o purê de abóbora com o requeijão light. Monte com o peixe por baixo e o purê por cima e leve ao forno por 15 minutos para dourar.",
+    beneficio: "A abóbora cabotiá tem baixíssimo carboidrato. O prato fica pesado e cremoso, mas emagrece sem dar picos de diabetes.",
+    porcao: "Metade do refratário para cada, com muita salada verde."
+  },
+  {
+    nome: "🥤 Vitamina de Abacate Funcional Cremosa",
+    refeicao: "Lanche da Tarde", tags: ["gorduraSaudavel","baixoIG"],
+    tempo: 5, calorias: 200, carboLiquido: 10, sodio: 50,
+    ingredientes: ["5 colheres de sopa cheias de abacate bem maduro","350ml de leite desnatado ou leite de aveia bem gelado","1 colher de sopa de semente de linhaça dourada","Adoçante stevia ou sucralose (poucas gotas)"],
+    preparo: "Bata tudo no liquidificador até virar um creme grosso e tome imediatamente.",
+    beneficio: "O abacate mata a fome da tarde de forma avassaladora devido às suas gorduras protetoras.",
+    porcao: "1 copo grande bem cheio para a Cicinha e 1 para o Gordinho."
+  },
+  {
+    nome: "🥮 Bolo de Aveia e Maçã de Frigideira",
+    refeicao: "Lanche da Tarde", tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 15, calorias: 150, carboLiquido: 14, sodio: 15,
+    ingredientes: ["1 maçã pequena ralada","1 ovo inteiro","3 colheres de sopa de farelo de aveia","1 colher de chá de canela em pó","1 colher de café de fermento"],
+    preparo: "Misture tudo em um prato. Despeje em uma frigideira antiaderente pequena untada com gotinhas de azeite. Abafe em fogo baixo, vire para dourar o outro lado.",
+    beneficio: "Bolo fofinho, fibroso e totalmente seguro para o diabetes.",
+    porcao: "Cortar ao meio. Metade para cada um."
+  },
+  {
+    nome: "🥤 Vitamina de Goiaba com Leite e Aveia",
+    refeicao: "Lanche da Tarde", tags: ["baixoIG","controleCalorico"],
+    tempo: 5, calorias: 150, carboLiquido: 16, sodio: 50,
+    ingredientes: ["1 goiaba vermelha inteira (lavada e sem sementes)","350ml de leite desnatado gelado","2 colheres de sopa de farelo de aveia","Gotas de adoçante stevia se necessário"],
+    preparo: "Bata tudo muito bem no liquidificador. Se preferir mais gelado, pode bater com cubos de gelo.",
+    beneficio: "Usa a goiaba fruta pura e fica bem grossa por causa da aveia, sustentando até a janta.",
+    porcao: "1 copo grande e cremoso para cada um."
+  },
+  {
+    nome: "🌮 Tapioca Fina com Queijo e Orégano",
+    refeicao: "Lanche da Tarde", tags: ["baixoIG"],
+    tempo: 10, calorias: 155, carboLiquido: 18, sodio: 280,
+    ingredientes: ["3 colheres de sopa de goma de tapioca","2 colheres de sopa de sementes de linhaça ou chia","4 fatias médias de queijo minas frescal light","Orégano a gosto"],
+    preparo: "Misture a linhaça na goma da tapioca. Passe na frigideira quente fazendo duas folhinhas bem finas. Recheie com o queijo e o orégano e deixe derreter.",
+    beneficio: "A linhaça ou chia na massa impede que a tapioca vire açúcar puro no sangue.",
+    porcao: "1 tapioca fina recheada para cada um."
+  },
+  {
+    nome: "🍲 Sopa Cremosa de Abóbora com Couve e Frango",
+    refeicao: "Jantar", tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 30, calorias: 205, carboLiquido: 12, sodio: 140,
+    ingredientes: ["250g de peito de frango picadinho","1/2 abóbora japonesa (cabotiá) picada","1 maço de couve picada fininha","1 colher de chá de cúrcuma (açafrão)","Alho e cebola à vontade"],
+    preparo: "Cozinhe a abóbora na água com alho. Bata no liquidificador para virar um creme. Junte o frango já refogado, adicione a couve e a cúrcuma e ferva por 3 minutos.",
+    beneficio: "Jantar pesado em volume, rico em proteínas leves e muito baixo em calorias.",
+    porcao: "2 a 3 pratos fundos bem cheios."
+  },
+  {
+    nome: "🍗 Sobrecoxa Assada com Quiabo e Berinjela",
+    refeicao: "Jantar", tags: ["gorduraSaudavel","controleCalorico"],
+    tempo: 40, calorias: 300, carboLiquido: 12, sodio: 130,
+    ingredientes: ["350g de sobrecoxa de frango assada (retirar TODA a pele antes de comer)","12 quiabos cortados ao meio","1 berinjela grande em rodelas","1 colher de sopa de azeite e alho"],
+    preparo: "Tempere tudo e leve ao forno. O quiabo e a berinjela vão assar junto com o suco do frango, absorvendo os temperos.",
+    beneficio: "A berinjela e o quiabo ajudam a eliminar a gordura do colesterol ruim (LDL).",
+    porcao: "Dividir em duas porções iguais."
+  },
+  {
+    nome: "🐟 Peixe Ensopado com Chuchu e Tomate",
+    refeicao: "Jantar", tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 30, calorias: 240, carboLiquido: 14, sodio: 110,
+    ingredientes: ["350g de filé de peixe firme (cação ou merluza) em cubos","2 chuchus médios cortados em cubos","2 tomates maduros picados, 1 cebola e 1 pimentão (opcional)","1 colher de sopa de azeite de oliva","Coentro e cheiro-verde a gosto"],
+    preparo: "Faça um refogado com a cebola, o tomate e o pimentão. Adicione o chuchu e um pouco de água. Cozinhe por 10 minutos. Junte o peixe e deixe cozinhar por mais 10 minutos até o caldo engrossar.",
+    beneficio: "O chuchu absorve o sabor do peixe e dá saciedade enorme com calorias quase zero.",
+    porcao: "Dividir igualmente. Prato fundo bem cheio."
+  },
+  {
+    nome: "🍕 Pizza de Frigideira de Tapioca Saudável",
+    refeicao: "Jantar", tags: ["controleCalorico"],
+    tempo: 20, calorias: 200, carboLiquido: 16, sodio: 260,
+    ingredientes: ["2 ovos inteiros","2 colheres de sopa de goma de tapioca","4 colheres de sopa de molho de tomate caseiro","4 fatias de queijo minas frescal light","1 tomate em rodelas e muito orégano"],
+    preparo: "Bata os ovos com a tapioca. Despeje em uma frigideira grande tampada até dourar um lado. Vire, passe o molho, coloque o queijo, o tomate e o orégano. Abafe até derreter.",
+    beneficio: "Dá a sensação de comer uma besteira à noite, mas é pura proteína com fibras.",
+    porcao: "Cortar ao meio como uma pizza de verdade."
+  },
+  {
+    nome: "🥣 Mingau Firme Antidiabetes (Truque da Chia)",
+    refeicao: "Lanche da Noite", tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 10, calorias: 120, carboLiquido: 10, sodio: 45,
+    ingredientes: ["300ml de leite desnatado","2 colheres de sopa de farelo de aveia (quantidade reduzida)","1 colher de sopa cheia de sementes de chia","Gotas de adoçante stevia e 1 pitada de canela"],
+    preparo: "Misture o leite, a aveia e a chia na panela fria. Deixe descansar 3 minutos para a chia agir. Ligue o fogo baixo e mexa até engrossar. Desligue e salpique canela.",
+    beneficio: "A chia substitui o excesso de aveia, deixando o mingau durinho, mas com metade dos carboidratos e muita fibra.",
+    porcao: "Uma tacinha firme para cada um."
+  },
+  {
+    nome: "🍦 Iogurte Grego Zero com Goiaba ou Ameixa",
+    refeicao: "Lanche da Noite", tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 5, calorias: 130, carboLiquido: 10, sodio: 60,
+    ingredientes: ["2 potes de iogurte grego zero açúcar / zero gordura","1/2 goiaba vermelha fresca picadinha (ou 2 ameixas secas picadas)"],
+    preparo: "Coloque o iogurte grego gelado nas tacinhas e distribua as frutas picadas por cima.",
+    beneficio: "Cremoso e rico em proteínas, mantém o estômago cheio a noite inteira, evitando acordar com fome.",
+    porcao: "1 pote caprichado com frutas para cada um."
+  },
+  {
+    nome: "🧀 Petisco de Queijo com Orégano Protetor do Sono",
+    refeicao: "Lanche da Noite", tags: ["controleCalorico"],
+    tempo: 5, calorias: 80, carboLiquido: 2, sodio: 200,
+    ingredientes: ["4 fatias médias de queijo minas frescal light","Orégano a gosto","1 xícara de chá de camomila ou erva-doce (sem açúcar)"],
+    preparo: "Aqueça as fatias de queijo levemente em uma frigideira antiaderente (sem óleo) e jogue orégano por cima. Tome com o chá morno.",
+    beneficio: "A proteína do queijo acalma o estômago e evita a fome na madrugada.",
+    porcao: "2 fatias de queijo para cada um."
+  },
+  {
+    nome: "🥛 Leite Quentinho com Canela Antidiabetes",
+    refeicao: "Lanche da Noite", tags: ["baixoIG","baixoSodio","controleCalorico"],
+    tempo: 3, calorias: 60, carboLiquido: 7, sodio: 50,
+    ingredientes: ["300ml de leite desnatado quente","1 colher de chá de canela em pó"],
+    preparo: "Misture bem a canela no leite quente e beba antes de deitar.",
+    beneficio: "O leite morno ajuda a relaxar e a canela ajuda a manter a glicose sob controle.",
+    porcao: "1 xícara (150ml) para cada."
+  },
+
+  // ---------- RECEITAS ECONÔMICAS (7) ----------
+  {
+    nome: "🍠 Pão de Batata-Doce de Frigideira com Ovo",
+    refeicao: "Café da Manhã", tags: ["baixoIG","baixoSodio","controleCalorico"], observacao: "Barato e sustenta",
+    tempo: 15, calorias: 180, carboLiquido: 13, sodio: 90,
+    ingredientes: ["1 xícara de batata-doce cozida e amassada","2 ovos inteiros","2 colheres de sopa de farelo de aveia","1 colher de chá de orégano e uma pitada leve de sal"],
+    preparo: "Misture a batata-doce amassada, os ovos, a aveia e temperos até virar uma massa. Despeje na frigideira antiaderente untada com gotinhas de azeite. Abafe em fogo baixo, espere firmar e vire.",
+    beneficio: "Substitui o pão francês. Dá energia de digestão lenta e segura a fome deles até o almoço.",
+    porcao: "Dividir ao meio. Uma metade farta para a Cicinha e uma para o Gordinho."
+  },
+  {
+    nome: "🥩 Fígado Acebolado Farto com Purê de Abóbora",
+    refeicao: "Almoço", tags: ["baixoIG","controleCalorico"], observacao: "Bom e barato",
+    tempo: 20, calorias: 340, carboLiquido: 18, sodio: 140,
+    ingredientes: ["350g de fígado bovino em tiras","2 cebolas grandes em rodelas","Metade de uma abóbora cabotiá cozida e amassada","1 colher de chá de azeite ou óleo","Salada de repolho picado fininho"],
+    preparo: "Grelhe o fígado rapidamente na frigideira untada para não endurecer. Junte as cebolas e abafe. Sirva ao lado do purê de abóbora morno e do repolho.",
+    beneficio: "O fígado é super barato e muito nutritivo. A abóbora e o repolho dão o volume para saciar sem calorias altas.",
+    porcao: "Dividir igualmente. Muito purê de abóbora e repolho para encher o prato."
+  },
+  {
+    nome: "🍗 Moela de Frango Ensopada com Chuchu e Cenoura",
+    refeicao: "Almoço", tags: ["baixoIG","baixoSodio","controleCalorico"], observacao: "Econômica e sustenta",
+    tempo: 30, calorias: 260, carboLiquido: 10, sodio: 180,
+    ingredientes: ["400g de moela de frango limpa","2 chuchus grandes em cubos","1 cenoura grande em rodelas","Alho, cebola, extrato de tomate e louro"],
+    preparo: "Cozinhe a moela na pressão com alho, cebola e extrato de tomate por 20 min até amaciar. Abra, junte o chuchu e cenoura e cozinhe por mais 5 min sem pressão.",
+    beneficio: "Proteína magra muito barata. O chuchu e a cenoura dão volume físico e enchem o estômago de fibras.",
+    porcao: "Dois pratos bem fundos e cheios de caldo, carne e legumes."
+  },
+  {
+    nome: "🍗 Frango com Batata-Doce e Quiabo de Panela",
+    refeicao: "Almoço", tags: ["baixoIG","controleCalorico"], observacao: "Suculento e econômico",
+    tempo: 25, calorias: 360, carboLiquido: 28, sodio: 160,
+    ingredientes: ["400g de coxinha da asa ou sobrecoxa sem pele","2 batatas-doces médias em rodelas","15 quiabos inteiros","Alho, cebola, colorau e 1 colher de sopa de azeite"],
+    preparo: "Refogue o frango com alho, cebola e colorau no azeite. Adicione a batata-doce e cubra com água até a metade. Cozinhe por 15 min tampado. Jogue os quiabos por cima nos últimos 7 min no vapor.",
+    beneficio: "O quiabo segura a glicose do diabetes e a batata-doce dá saciedade prolongada.",
+    porcao: "Dividir igualmente, com bastante quiabo e o caldinho na batata."
+  },
+  {
+    nome: "🍳 Arroz de Repolho Antifome com Frango e Ovos",
+    refeicao: "Jantar", tags: ["baixoIG","controleCalorico"], observacao: "Rende muito",
+    tempo: 20, calorias: 240, carboLiquido: 14, sodio: 150,
+    ingredientes: ["3 ovos inteiros","200g de frango desfiado","Metade de um repolho picado fininho","2 colheres de sopa de arroz integral cozido (só para dar liga)","Alho, cebola e açafrão"],
+    preparo: "Refogue alho, cebola e açafrão. Jogue o repolho e mexa até murchar. Adicione o frango e o arroz integral. Abra um espaço no meio, quebre os ovos e mexa tudo até cozinhar.",
+    beneficio: "O repolho substitui o excesso de arroz. Comem muito, gastam pouco e a glicose fica perfeita.",
+    porcao: "Metade da panela para cada um. Mexido gigante volumoso."
+  },
+  {
+    nome: "🍲 Caldo de Ovos com Couve e Mandioca Controlada",
+    refeicao: "Jantar", tags: ["baixoIG","baixoSodio","controleCalorico"], observacao: "Conforto barato",
+    tempo: 25, calorias: 215, carboLiquido: 12, sodio: 90,
+    ingredientes: ["4 ovos inteiros","1 pedaço pequeno de mandioca cozida (150g)","1 maço de couve picada fininha","1 cebola e alho para o caldo"],
+    preparo: "Bata a mandioca com a água do cozimento e alho no liquidificador. Leve ao fogo. Quando ferver, quebre os ovos direto no caldo e cozinhe inteiros. Jogue a couve por último.",
+    beneficio: "Mandioca em pouca quantidade para dar textura sem subir a glicose. A couve relaxa a pressão à noite.",
+    porcao: "2 pratos fundos cheios. 2 ovos pochê para cada no caldo."
+  },
+  {
+    nome: "🥩 Carne de Panela com Batata-Doce e Chuchu",
+    refeicao: "Jantar", tags: ["controleCalorico"], observacao: "Conforto de domingo",
+    tempo: 35, calorias: 370, carboLiquido: 28, sodio: 140,
+    ingredientes: ["300g de acém ou músculo em cubos","2 batatas-doces médias em cubos","2 chuchus grandes em cubos","1 cebola picada, alho e cheiro-verde"],
+    preparo: "Sele a carne na pressão com alho e cebola. Adicione 1 copo de água e cozinhe por 20 min. Abra, junte a batata e o chuchu e cozinhe na pressão por mais 5 min.",
+    beneficio: "O chuchu dobra o tamanho da porção sem aumentar o carboidrato, garantindo deitar sem fome.",
+    porcao: "Dois pratos bem fundos com o caldo encorpado."
+  }
+];
+
+const REFEICOES = ["Café da Manhã","Lanche da Manhã","Almoço","Lanche da Tarde","Jantar","Lanche da Noite"];
+
+// =====================================================
+// TROCAS INTELIGENTES
+// =====================================================
+const dicas = [
+  "Troque o sal por ervas frescas (alecrim, manjericão, orégano, cominho) — o sabor fica realçado sem sobrecarregar a pressão arterial.",
+  "Troque o açúcar refinado por canela em pó ou frutas bem maduras para adoçar receitas naturalmente.",
+  "Troque o arroz branco por arroz integral, cuscuz de milho com moderação ou 'arroz' de couve-flor.",
+  "Troque o óleo de soja ou banha por azeite de oliva extravirgem, rico em gorduras que ajudam a controlar o colesterol.",
+  "Troque o refrigerante por água aromatizada com rodelas de limão, hortelã ou gengibre.",
+  "Troque o pão branco por pão 100% integral ou de fermentação natural.",
+  "Troque o creme de leite por iogurte natural desnatado batido.",
+  "Troque a batata frita por batata-doce assada em fatias.",
+  "Troque o queijo amarelo por queijo minas frescal light, ricota ou cottage.",
+  "Troque o macarrão comum por macarrão integral, de grão-de-bico ou 'espaguete' de abobrinha.",
+  "Troque os embutidos (presunto, salame, salsicha) por peito de frango ou peru desfiado temperado em casa.",
+  "Troque o molho de tomate industrializado por molho caseiro de tomate fresco batido com alho, sem sal adicionado.",
+  "Troque as bolachas recheadas por castanhas ou frutas frescas picadas como lanche.",
+  "Troque o leite integral por leite desnatado ou bebidas vegetais sem açúcar, se houver orientação para reduzir gordura saturada.",
+  "Troque o bacalhau salgado tradicional por versões bem dessalgadas (troque a água de molho 3 a 4 vezes) para proteger a pressão.",
+  "Troque o purê de batata pelo purê de couve-flor ou de abóbora cabotiá, bem mais baixos em carboidrato."
+];
+
+// =====================================================
+// LISTA DE COMPRAS
+// =====================================================
+const listaCompras = {
+  "🥦 Feira (Hortifrúti)": [
+    "Flocão de milho para cuscuz (1 pacote)","Goma de tapioca (1 pacote)","Farinha de mandioca (1 pacote pequeno)",
+    "Mamão formosa (3 unidades)","Goiaba vermelha fresca (2 caixas)","Bananas, maçãs e pêras frescas",
+    "Abacates maduros (4 unidades)","Brócolis e couve-flor","Abóbora japonesa/cabotiá (1 grande)",
+    "Cenouras, chuchu, pepino e vagem","Alface, tomate, repolho e cebola","Quiabo, berinjela, pimentões e espinafre",
+    "Maço de couve fresquinha","Grão-de-bico cozido ou em lata (2 latas)","Lentilha (1 pacote)","Morangos frescos",
+    "Batata-doce (1,5 kg — para o pão de frigideira e os pratos econômicos)","Mandioca (1 pedaço pequeno, aprox. 150g)",
+    "Repolho extra (mais 1 unidade para as receitas novas)","Pepino extra (mais unidades para as receitas novas)"
+  ],
+  "🥩 Carnes e Ovos": [
+    "Ovos (5 a 6 cartelas)","Peito de frango (2,5 kg)","Sobrecoxa de frango (1,5 kg)",
+    "Filés de peixe / cação, merluza ou tilápia (2 kg)","Salmão (opcional, 2 filés)","Lombo de bacalhau (400g)",
+    "Patinho moído ou em tiras (1,5 kg)","Queijo minas frescal light (3 potes)","Requeijão light (1 pote)",
+    "Fígado bovino (350g — bom e barato)","Moela de frango limpa (400g — econômica)",
+    "Coxinha da asa ou sobrecoxa sem pele (400g)","Acém ou músculo em cubos (300g)"
+  ],
+  "🌾 Mercearia e Secos": [
+    "Farelo de aveia (3 pacotes grandes)","Iogurte natural sem açúcar (10 potes)","Iogurte grego zero açúcar/gordura (10 potes)",
+    "Leite desnatado ou leite de aveia (6 caixas)","Sementes de chia e linhaça dourada","Arroz integral e feijão carioca",
+    "Azeitonas pretas (1 vidrinho)","Leite de coco light (1 vidrinho pequeno)","Chocolate 70% cacau (2 barras)",
+    "Canela em pó e cúrcuma (açafrão)","Adoçante natural (stevia ou sucralose)","Castanha-do-pará ou castanha de caju"
+  ]
+};
+
+// =====================================================
+// ESTADO DOS FILTROS
+// =====================================================
+let refeicaoAtiva = "todas";
+
+function mudarAba(nome){
+  document.querySelectorAll('.tab-conteudo').forEach(el => el.classList.add('hidden'));
+  document.getElementById('tab-' + nome).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('ativo'));
+  document.querySelector(`.tab-btn[data-tab="${nome}"]`).classList.add('ativo');
+}
+
+function tagLabel(tag){
+  const mapa = {
+    baixoIG: {texto:"🩸 Baixo IG", classe:"chip-ig"},
+    baixoSodio: {texto:"🧂 Baixo sódio", classe:"chip-sodio"},
+    gorduraSaudavel: {texto:"🥑 Gordura saudável", classe:"chip-gordura"},
+    controleCalorico: {texto:"⚖️ Controle calórico", classe:"chip-caloria"}
+  };
+  return mapa[tag];
+}
+
+function montarFiltrosRefeicao(){
+  const container = document.getElementById('filtrosRefeicao');
+  const opcoes = ["todas", ...REFEICOES];
+  container.innerHTML = opcoes.map(op => {
+    const label = op === "todas" ? "Todas" : op;
+    const classe = op === "todas" ? "btn-primario" : "btn-secundario";
+    return `<button class="btn-grande ${classe} filtro-refeicao" data-refeicao="${op}" onclick="filtrarPorRefeicao('${op}', this)">${label}</button>`;
+  }).join("");
+}
+
+function renderizarReceitas(lista){
+  const container = document.getElementById('listaReceitas');
+  const semResultado = document.getElementById('semResultado');
+  container.innerHTML = "";
+
+  document.getElementById('contadorReceitas').textContent =
+    lista.length + (lista.length === 1 ? " receita encontrada" : " receitas encontradas");
+
+  if(lista.length === 0){
+    semResultado.classList.remove('hidden');
+    return;
+  }
+  semResultado.classList.add('hidden');
+
+  lista.forEach((r) => {
+    const idx = receitas.indexOf(r);
+    const chips = r.tags.map(t => {
+      const info = tagLabel(t);
+      return `<span class="chip ${info.classe}">${info.texto}</span>`;
+    }).join("");
+    const chipFinde = r.observacao ? `<span class="chip chip-finde">📅 ${r.observacao}</span>` : "";
+
+    const card = document.createElement('div');
+    card.className = "card-receita";
+    card.innerHTML = `
+      <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
+        <h3 class="text-lg md:text-xl">${r.nome}</h3>
+        <span class="chip chip-refeicao">${r.refeicao}</span>
+      </div>
+      <div class="mb-3">${chips}${chipFinde}</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+        <div class="badge-nutri">⏱️ ${r.tempo} min</div>
+        <div class="badge-nutri">🔥 ${r.calorias} kcal</div>
+        <div class="badge-nutri">🍞 ${r.carboLiquido}g carb.</div>
+        <div class="badge-nutri">🧂 ${r.sodio}mg sódio</div>
+      </div>
+      <button class="btn-grande btn-primario" onclick="abrirModal(${idx})">Ver receita completa</button>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function tagsSelecionadas(){
+  return Array.from(document.querySelectorAll('.filtro-tag:checked')).map(el => el.value);
+}
+
+function filtrarReceitas(){
+  const tags = tagsSelecionadas();
+  let lista = receitas.filter(r => tags.every(t => r.tags.includes(t)));
+  if(refeicaoAtiva !== "todas"){
+    lista = lista.filter(r => r.refeicao === refeicaoAtiva);
+  }
+  renderizarReceitas(lista);
+}
+
+function filtrarPorRefeicao(refeicao, botao){
+  refeicaoAtiva = refeicao;
+  document.querySelectorAll('.filtro-refeicao').forEach(b => {
+    b.classList.remove('btn-primario');
+    b.classList.add('btn-secundario');
+  });
+  botao.classList.remove('btn-secundario');
+  botao.classList.add('btn-primario');
+  filtrarReceitas();
+}
+
+function limparFiltros(){
+  document.querySelectorAll('.filtro-tag').forEach(el => el.checked = false);
+  refeicaoAtiva = "todas";
+  montarFiltrosRefeicao();
+  renderizarReceitas(receitas);
+}
+
+function abrirModal(idx){
+  const r = receitas[idx];
+  const chips = r.tags.map(t => {
+    const info = tagLabel(t);
+    return `<span class="chip ${info.classe}">${info.texto}</span>`;
+  }).join("");
+  const chipFinde = r.observacao ? `<span class="chip chip-finde">📅 ${r.observacao}</span>` : "";
+  const extraHtml = r.extra ? `
+    <div class="caixa-dica mt-4">
+      <h4 class="text-base mb-1">🦷 Dica de mastigação e digestão</h4>
+      <p class="text-base">${r.extra}</p>
+    </div>` : "";
+
+  document.getElementById('conteudoModal').innerHTML = `
+    <h2 class="text-xl mb-2 pr-10">${r.nome}</h2>
+    <div class="mb-3">${chips}${chipFinde} <span class="chip chip-refeicao">${r.refeicao}</span></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+      <div class="badge-nutri">⏱️ ${r.tempo} min</div>
+      <div class="badge-nutri">🔥 ${r.calorias} kcal</div>
+      <div class="badge-nutri">🍞 ${r.carboLiquido}g carb.</div>
+      <div class="badge-nutri">🧂 ${r.sodio}mg sódio</div>
+    </div>
+    <p class="text-sm text-gray-600 mb-4"><strong>Rendimento:</strong> ${r.porcao}</p>
+
+    <h3 class="text-lg mb-2">Ingredientes</h3>
+    <ul class="list-disc pl-6 mb-4 text-base space-y-1">
+      ${r.ingredientes.map(i => `<li>${i}</li>`).join("")}
+    </ul>
+
+    <h3 class="text-lg mb-2">Modo de preparo</h3>
+    <p class="text-base mb-4">${r.preparo}</p>
+
+    <div class="caixa-dica">
+      <h4 class="text-base mb-1">💚 Por que faz bem</h4>
+      <p class="text-base">${r.beneficio}</p>
+    </div>
+    ${extraHtml}
+  `;
+  document.getElementById('modalReceita').classList.remove('hidden');
+}
+
+function fecharModal(){
+  document.getElementById('modalReceita').classList.add('hidden');
+}
+document.getElementById('modalReceita').addEventListener('click', (e) => {
+  if(e.target.id === 'modalReceita') fecharModal();
+});
+
+// =====================================================
+// CALCULADORA DE IMC
+// =====================================================
+function calcularIMC(){
+  const peso = parseFloat(document.getElementById('pesoIMC').value);
+  const alturaCm = parseFloat(document.getElementById('alturaIMC').value);
+  const resultadoDiv = document.getElementById('resultadoIMC');
+
+  if(!peso || !alturaCm || peso <= 0 || alturaCm <= 0){
+    resultadoDiv.classList.remove('hidden');
+    resultadoDiv.innerHTML = `<div class="resultado-imc" style="background:#FFEBEE; color:#B71C1C;">Por favor, preencha peso e altura corretamente. 🙏</div>`;
+    return;
+  }
+
+  const alturaM = alturaCm / 100;
+  const imc = peso / (alturaM * alturaM);
+  let classificacao = "", bg = "", fg = "";
+
+  if(imc < 18.5){ classificacao = "Abaixo do peso"; bg = "#FFF3E0"; fg = "#E65100"; }
+  else if(imc < 25){ classificacao = "Peso adequado"; bg = "#E8F5E9"; fg = "#1E4620"; }
+  else if(imc < 30){ classificacao = "Sobrepeso"; bg = "#FFF8E1"; fg = "#F57F17"; }
+  else if(imc < 35){ classificacao = "Obesidade grau I"; bg = "#FFEBEE"; fg = "#C62828"; }
+  else if(imc < 40){ classificacao = "Obesidade grau II"; bg = "#FFEBEE"; fg = "#B71C1C"; }
+  else { classificacao = "Obesidade grau III"; bg = "#FFEBEE"; fg = "#7F0000"; }
+
+  resultadoDiv.classList.remove('hidden');
+  resultadoDiv.innerHTML = `
+    <div class="resultado-imc" style="background:${bg}; color:${fg};">
+      Seu IMC é <span style="font-size:1.5rem">${imc.toFixed(1)}</span><br>
+      Classificação: ${classificacao}
+    </div>
+    <p class="text-sm text-gray-600 mt-3">O IMC não avalia massa muscular, gordura visceral ou circunferência abdominal — fatores importantes após os 50 anos. Use como ponto de partida para conversar com o médico ou nutricionista.</p>
+  `;
+}
+
+// =====================================================
+// DICA DO DIA
+// =====================================================
+let indiceDicaAtual = 0;
+
+function mostrarDica(indice){
+  document.getElementById('dicaDoDia').textContent = dicas[indice];
+}
+
+function proximaDica(){
+  indiceDicaAtual = (indiceDicaAtual + 1) % dicas.length;
+  mostrarDica(indiceDicaAtual);
+}
+
+function renderizarListaDicas(){
+  document.getElementById('listaDicas').innerHTML = dicas.map(d => `
+    <div class="bg-green-50 rounded-xl p-4 text-sm">${d}</div>
+  `).join("");
+}
+
+// =====================================================
+// LISTA DE COMPRAS
+// =====================================================
+function renderizarListaCompras(){
+  const container = document.getElementById('listaCompras');
+  container.innerHTML = Object.entries(listaCompras).map(([categoria, itens]) => `
+    <div>
+      <h3 class="text-base mb-2">${categoria}</h3>
+      ${itens.map(item => `<label class="flex items-start gap-2 mb-1 text-sm"><input type="checkbox" class="checkbox-grande" style="width:20px;height:20px;margin-top:2px;"><span>${item}</span></label>`).join("")}
+    </div>
+  `).join("");
+}
+
+// =====================================================
+// INICIALIZAÇÃO
+// =====================================================
+function iniciar(){
+  montarFiltrosRefeicao();
+  renderizarReceitas(receitas);
+
+  const hoje = new Date();
+  const diaDoAno = Math.floor((hoje - new Date(hoje.getFullYear(), 0, 0)) / 86400000);
+  indiceDicaAtual = diaDoAno % dicas.length;
+  mostrarDica(indiceDicaAtual);
+  renderizarListaDicas();
+  renderizarListaCompras();
+
+  // Mostra a dica de instalação só se o app ainda não estiver rodando "instalado"
+  const rodandoInstalado = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if(!rodandoInstalado){
+    document.getElementById('avisoInstalar').style.display = 'block';
+  }
+
+  // Registra o service worker para o app funcionar offline depois de instalado
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+
+iniciar();
+</script>
+</body>
+</html>

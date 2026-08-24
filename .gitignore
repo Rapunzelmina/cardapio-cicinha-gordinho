@@ -1,0 +1,35 @@
+# ==== Python / Streamlit ====
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+.venv/
+venv/
+env/
+.streamlit/secrets.toml
+
+# ==== Variáveis de ambiente / credenciais ====
+# Este projeto não usa nenhuma no momento, mas o padrão fica bloqueado
+# por segurança caso alguém adicione integrações no futuro.
+.env
+.env.*
+!.env.example
+
+# ==== Sistema operacional ====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==== Editores / IDEs ====
+.vscode/
+.idea/
+*.swp
+
+# ==== Arquivos de build/empacotamento temporários ====
+*.zip
+*.tgz
+/dist/
+/build/
+
+# ==== Logs e arquivos de teste locais ====
+*.log
